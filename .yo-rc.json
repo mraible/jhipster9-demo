@@ -17,7 +17,7 @@
     "enableTranslation": true,
     "entities": ["Blog", "Post", "Tag"],
     "feignClient": null,
-    "jhipsterVersion": "9.4.0",
+    "jhipsterVersion": "9.5.0",
     "jwtSecretKey": "ZTlkOTQ3ZTAwMmE3MDg4MGY3OTI1MDAyZjViMjZiNmM3OWI2YzM3OTdhNTlkMDczMTcwZDEzMTA1NmFkZDg4NWFkN2Q5YTEyM2E0MzRjZGVjOTI1ZmQ1ZjAxNWVlOTRhOGYxNzM5M2NjYmIxNzliYTUyODExOTVkOTdkYTQ3YzI=",
     "languages": ["en", "es"],
     "lastLiquibaseTimestamp": 1791945931000,

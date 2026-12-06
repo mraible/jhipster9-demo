@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Before JHipster 9.5.0, Post.content was mapped with @Lob, so Hibernate saved it on PostgreSQL as a
+        large object and stored its OID in the text column. Now that it's mapped as text, move the content
+        of those rows back into the column and delete the large objects they point to.
+
+        Liquibase must connect as the role that owns the large objects (the one the app used to save posts)
+        or as a superuser: with lo_compat_privileges off, other roles get "permission denied for large object".
+
+        Large objects left behind by posts that were edited or deleted before the upgrade aren't referenced by
+        any row, so this doesn't delete them. Run vacuumlo on the database to remove them.
+    -->
+    <changeSet id="20261205000000-1" author="jhipster" dbms="postgresql">
+        <sql splitStatements="false">
+            DO $$
+            DECLARE
+                large_objects oid[];
+            BEGIN
+                SELECT array_agg(DISTINCT m.oid) INTO large_objects
+                FROM post p
+                JOIN pg_largeobject_metadata m
+                  ON m.oid = (CASE WHEN p.content ~ '^[0-9]{1,10}$' AND p.content::bigint &lt;= 4294967295
+                                   THEN p.content::bigint::oid END);
+                IF large_objects IS NULL THEN
+                    RETURN;
+                END IF;
+                UPDATE post
+                SET content = convert_from(lo_get(content::bigint::oid), 'UTF8')
+                WHERE (CASE WHEN content ~ '^[0-9]{1,10}$' AND content::bigint &lt;= 4294967295
+                            THEN content::bigint::oid END) = ANY (large_objects);
+                PERFORM lo_unlink(large_object) FROM unnest(large_objects) AS large_object;
+            END $$;
+        </sql>
+    </changeSet>
+</databaseChangeLog>

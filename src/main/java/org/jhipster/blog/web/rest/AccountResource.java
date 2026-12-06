@@ -3,6 +3,7 @@ package org.jhipster.blog.web.rest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import org.apache.commons.lang3.StringUtils;
 import org.jhipster.blog.domain.User;
@@ -198,7 +199,7 @@ public class AccountResource {
         return (
             StringUtils.isEmpty(password) ||
             password.length() < ManagedUserVM.PASSWORD_MIN_LENGTH ||
-            password.length() > ManagedUserVM.PASSWORD_MAX_LENGTH
+            password.getBytes(StandardCharsets.UTF_8).length > ManagedUserVM.PASSWORD_MAX_LENGTH
         );
     }
 }

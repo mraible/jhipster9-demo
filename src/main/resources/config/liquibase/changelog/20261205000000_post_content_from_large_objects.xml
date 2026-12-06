@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Before JHipster 9.5.0, Post.content was mapped with @Lob, so Hibernate saved it on PostgreSQL as a
+        large object and stored its OID in the text column. Now that it's mapped as text, move the content
+        of those rows back into the column and delete the large objects.
+    -->
+    <changeSet id="20261205000000-1" author="jhipster" dbms="postgresql">
+        <sql splitStatements="false">
+            DO $$
+            DECLARE
+                r record;
+            BEGIN
+                FOR r IN
+                    SELECT p.id, m.oid AS lo
+                    FROM post p
+                    JOIN pg_largeobject_metadata m
+                      ON m.oid = (CASE WHEN p.content ~ '^[0-9]{1,10}$' AND p.content::bigint &lt;= 4294967295
+                                       THEN p.content::bigint::oid END)
+                LOOP
+                    UPDATE post SET content = convert_from(lo_get(r.lo), 'UTF8') WHERE id = r.id;
+                    PERFORM lo_unlink(r.lo);
+                END LOOP;
+            END $$;
+        </sql>
+    </changeSet>
+</databaseChangeLog>

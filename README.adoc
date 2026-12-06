@@ -718,7 +718,7 @@ Then, run the JAR. In JHipster 9, the prod configuration doesn't include the dat
 java -jar target/blog-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod,secret-samples
 ----
 
-TIP: `npm run try-it` does all of this in one step. It cleans the build, builds the production JAR, and runs it with the `secret-samples` profile.
+TIP: With PostgreSQL running, `npm run try-it` cleans the build, builds the production JAR, and runs it with the `secret-samples` profile in one step.
 
 WARNING: The `secret-samples` profile is only for trying things out. In a real production environment, use environment variables for the database credentials and set `JHIPSTER_SECURITY_AUTHENTICATION_JWT_BASE64_SECRET` to your own secret.
 

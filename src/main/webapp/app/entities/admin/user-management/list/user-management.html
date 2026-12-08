@@ -108,8 +108,7 @@
               <td>
                 @for (authority of userManagement.authorities; track $index; let last = $last) {
                   <span>
-                    <a class="badge bg-info" [routerLink]="['/authority', authority, 'view']">{{ authority }}</a
-                    >{{ last ? '' : ', ' }}
+                    <a class="badge bg-info" [routerLink]="['/authority', authority, 'view']">{{ authority }}</a>{{ last ? '' : ', ' }}
                   </span>
                 }
               </td>

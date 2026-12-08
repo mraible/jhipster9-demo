@@ -23,8 +23,7 @@
           <dd>
             @for (post of tagRef.posts; track $index; let last = $last) {
               <span>
-                <a [routerLink]="['/post', post.id, 'view']">{{ post?.id }}</a
-                >{{ last ? '' : ', ' }}
+                <a [routerLink]="['/post', post.id, 'view']">{{ post?.id }}</a>{{ last ? '' : ', ' }}
               </span>
             }
           </dd>
